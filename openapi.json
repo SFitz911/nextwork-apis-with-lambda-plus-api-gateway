@@ -1,0 +1,23 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "UserRequestAPI", "version": "1.0.0", "description": "NextWork logic-tier API: fetch a user's profile by ID (Lambda proxy integration)."},
+  "servers": [{"url": "https://{apiId}.execute-api.{region}.amazonaws.com/prod", "variables": {"apiId": {"default": "abc123"}, "region": {"default": "us-east-1"}}}],
+  "paths": {
+    "/users": {
+      "get": {
+        "summary": "Get a user by ID",
+        "parameters": [{"name": "userId", "in": "query", "required": true, "schema": {"type": "string"}, "example": "1"}],
+        "responses": {
+          "200": {"description": "User found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/User"}}}},
+          "400": {"description": "userId missing", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "404": {"description": "No user with that ID", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "500": {"description": "Database error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    }
+  },
+  "components": {"schemas": {
+    "User": {"type": "object", "required": ["userId"], "properties": {"userId": {"type": "string"}, "name": {"type": "string"}, "email": {"type": "string", "format": "email"}}},
+    "Error": {"type": "object", "properties": {"message": {"type": "string"}}}
+  }}
+}

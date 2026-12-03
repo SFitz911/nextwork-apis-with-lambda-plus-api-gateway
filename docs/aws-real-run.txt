@@ -1,0 +1,111 @@
+=== REAL AWS RUN: nextwork-apis-with-lambda-plus-api-gateway  2026-12-02 20:10 CST  region us-east-1 ===
+AMI (AL2023 latest via SSM): ami-000d209a4fc9822c4
+$ terraform init -input=false -no-color
+Initializing the backend...
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 5.70"...
+- Finding hashicorp/random versions matching "~> 3.6"...
+- Finding hashicorp/archive versions matching "~> 2.6"...
+- Installing hashicorp/aws v5.100.0...
+- Installed hashicorp/aws v5.100.0 (signed by HashiCorp)
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+- Installing hashicorp/archive v2.8.1...
+- Installed hashicorp/archive v2.8.1 (signed by HashiCorp)
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+Terraform has been successfully initialized!
+$ terraform apply -auto-approve -input=false -no-color -var project_tag=nextwork-apis-with-lambda-plus-api-gateway
+aws_api_gateway_rest_api.api: Creating...
+aws_iam_role.fn: Creating...
+aws_dynamodb_table.users: Creating...
+aws_iam_role.fn: Creation complete after 0s [id=RetrieveUserData-role]
+aws_iam_role_policy_attachment.logs: Creating...
+aws_iam_role_policy_attachment.logs: Creation complete after 1s [id=RetrieveUserData-role-20261203021041498100000001]
+aws_api_gateway_rest_api.api: Creation complete after 1s [id=om663t8ogb]
+aws_api_gateway_resource.users: Creating...
+aws_api_gateway_resource.users: Creation complete after 0s [id=1uvdrl]
+aws_api_gateway_method.get: Creating...
+aws_api_gateway_method.get: Creation complete after 0s [id=agm-om663t8ogb-1uvdrl-GET]
+aws_dynamodb_table.users: Creation complete after 13s [id=UserData]
+aws_iam_role_policy.ddb: Creating...
+aws_lambda_function.fn: Creating...
+aws_iam_role_policy.ddb: Creation complete after 0s [id=RetrieveUserData-role:UserDataGetItemOnly]
+aws_lambda_function.fn: Creation complete after 6s [id=RetrieveUserData]
+aws_lambda_permission.apigw: Creating...
+aws_api_gateway_integration.lambda: Creating...
+aws_api_gateway_integration.lambda: Creation complete after 1s [id=agi-om663t8ogb-1uvdrl-GET]
+aws_api_gateway_deployment.d: Creating...
+aws_lambda_permission.apigw: Creation complete after 1s [id=AllowAPIGatewayInvoke]
+aws_api_gateway_deployment.d: Creation complete after 0s [id=97vson]
+aws_api_gateway_stage.prod: Creating...
+aws_api_gateway_stage.prod: Creation complete after 0s [id=ags-om663t8ogb-prod]
+Apply complete! Resources: 12 added, 0 changed, 0 destroyed.
+Outputs:
+api_id = "om663t8ogb"
+function_name = "RetrieveUserData"
+invoke_url = "https://om663t8ogb.execute-api.us-east-1.amazonaws.com/prod/users"
+role_name = "RetrieveUserData-role"
+table_arn = "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/UserData"
+$ terraform output -no-color
+api_id = "om663t8ogb"
+function_name = "RetrieveUserData"
+invoke_url = "https://om663t8ogb.execute-api.us-east-1.amazonaws.com/prod/users"
+role_name = "RetrieveUserData-role"
+table_arn = "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/UserData"
+$ python3 checks.py
+PASS: Lambda deployed with nodejs20.x runtime
+PASS: inline policy: only dynamodb:GetItem on the UserData table
+PASS: GET /users?userId=1 -> 200 {"email":"test@example.com","name":"Test User","userId":"1"}
+PASS: unknown user -> 404
+PASS: missing userId -> 400
+PASS: Node.js handler tests pass against the mocked DynamoDB
+PASS: API has /users resource with GET
+PASS: GET /users uses Lambda proxy integration
+PASS: deployed to the prod stage
+PASS: OpenAPI doc describes GET /users with 200/400/404
+PASS: curl through the local API -> Lambda -> DynamoDB ({"email":"test@example.com","name":"Test User","userId":"1"})
+ALL 8 CHECKS PASSED
+$ ./real-extra.sh
+$ curl 'https://om663t8ogb.execute-api.us-east-1.amazonaws.com/prod/users?userId=1'
+{"email":"test@example.com","name":"Test User","userId":"1"}  [HTTP 200]
+$ curl 'https://om663t8ogb.execute-api.us-east-1.amazonaws.com/prod/users?userId=999'
+{"message":"No user data found"}  [HTTP 404]
+$ curl 'https://om663t8ogb.execute-api.us-east-1.amazonaws.com/prod/users'
+{"message":"userId query parameter is required"}  [HTTP 400]
+=== checks finished 20:11 CST ===
+=== TEARDOWN 2026-12-02 20:11 CST ===
+$ terraform destroy -auto-approve -input=false -no-color -var project_tag=nextwork-apis-with-lambda-plus-api-gateway
+aws_iam_role_policy_attachment.logs: Destroying... [id=RetrieveUserData-role-20261203021041498100000001]
+aws_lambda_permission.apigw: Destroying... [id=AllowAPIGatewayInvoke]
+aws_api_gateway_stage.prod: Destroying... [id=ags-om663t8ogb-prod]
+aws_iam_role_policy.ddb: Destroying... [id=RetrieveUserData-role:UserDataGetItemOnly]
+aws_lambda_permission.apigw: Destruction complete after 0s
+aws_iam_role_policy.ddb: Destruction complete after 0s
+aws_iam_role_policy_attachment.logs: Destruction complete after 0s
+aws_api_gateway_stage.prod: Destruction complete after 0s
+aws_api_gateway_deployment.d: Destroying... [id=97vson]
+aws_api_gateway_deployment.d: Destruction complete after 0s
+aws_api_gateway_integration.lambda: Destroying... [id=agi-om663t8ogb-1uvdrl-GET]
+aws_api_gateway_integration.lambda: Destruction complete after 0s
+aws_api_gateway_method.get: Destroying... [id=agm-om663t8ogb-1uvdrl-GET]
+aws_lambda_function.fn: Destroying... [id=RetrieveUserData]
+aws_api_gateway_method.get: Destruction complete after 0s
+aws_api_gateway_resource.users: Destroying... [id=1uvdrl]
+aws_api_gateway_resource.users: Destruction complete after 0s
+aws_api_gateway_rest_api.api: Destroying... [id=om663t8ogb]
+aws_lambda_function.fn: Destruction complete after 0s
+aws_iam_role.fn: Destroying... [id=RetrieveUserData-role]
+aws_dynamodb_table.users: Destroying... [id=UserData]
+aws_api_gateway_rest_api.api: Destruction complete after 0s
+aws_iam_role.fn: Destruction complete after 1s
+aws_dynamodb_table.users: Destruction complete after 7s
+Destroy complete! Resources: 12 destroyed.
+$ aws logs delete-log-group --log-group-name /aws/lambda/RetrieveUserData   (auto-created by Lambda, not managed by Terraform)
+$ terraform state list   (should be empty)
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=nextwork-apis-with-lambda-plus-api-gateway
+(the tagging API can still list just-terminated instances/volumes for a while; direct checks below are authoritative)
+$ live EC2 instances / volumes / VPCs tagged Project=nextwork-apis-with-lambda-plus-api-gateway (should be empty)
+=== teardown verified 20:11 CST ===

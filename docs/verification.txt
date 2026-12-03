@@ -1,0 +1,25 @@
+$ (cd lambda && npm install --silent --no-audit --no-fund >/dev/null) && PATH=/workspace/nextwork-portfolio/.venv/bin:$PATH TF_PLUGIN_CACHE_DIR=/workspace/nextwork-portfolio/tf-plugin-cache ./local-test.sh
+
+Success! The configuration is valid.
+
+Apply complete! Resources: 12 added, 0 changed, 0 destroyed.
+api_id = "4h3icirzbj"
+function_name = "RetrieveUserData"
+invoke_url = "https://4h3icirzbj.execute-api.us-east-1.amazonaws.com/prod/users"
+role_name = "RetrieveUserData-role"
+table_arn = "arn:aws:dynamodb:us-east-1:123456789012:table/UserData"
+PASS: Lambda deployed with nodejs20.x runtime
+PASS: inline policy: only dynamodb:GetItem on the UserData table
+PASS: GET /users?userId=1 -> 200 {"userId":"1","name":"Test User","email":"test@example.com"}
+PASS: unknown user -> 404
+PASS: missing userId -> 400
+
+PASS: Node.js handler tests pass against the mocked DynamoDB
+PASS: API has /users resource with GET
+PASS: GET /users uses Lambda proxy integration
+PASS: deployed to the prod stage
+PASS: OpenAPI doc describes GET /users with 200/400/404
+PASS: curl through the local API -> Lambda -> DynamoDB ({"userId":"1","name":"Test User","email":"test@example.com"})
+ALL 8 CHECKS PASSED
+
+[exit code 0]
